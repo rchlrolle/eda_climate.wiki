@@ -155,5 +155,5 @@ plt.show()
 # Python Plot
 ![Python Plot](https://github.com/rchlrolle/eda_climate/assets/155335768/b8a3748f-fe1a-42f0-bf9a-64e695ba6d01)
 
-#Tableau Visual
+# Tableau Plot
 ![Tableau Visual](https://github.com/rchlrolle/eda_climate/assets/155335768/2086fecf-6295-4a28-ab49-7f76199d0527)
