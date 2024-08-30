@@ -1,5 +1,3 @@
-# Climate Change: Water Technology Adaptation in Africa
-
 The dataset utilized comprises variables that assess how technology has responded to water variability caused by climate change in Africa. The primary focus will be on the number of patents related to water technologies, aiming to observe how individuals have registered new technology and identify those specifically involving water adaptation for addressing climate change.
 
 First, created a new schema 'water_adapt' and then I uploaded the 'Adaptation_Innovation_in_Water_Sector_in_Africa.csv' into MySQL environment executing the following code below.
@@ -149,7 +147,9 @@ plt.show()
 ![Python Plot](https://github.com/user-attachments/assets/fa8cbce2-bc6e-4924-add8-9fe193c13f15)
 
 # Tableau Plot
-![Tableau Visual](https://github.com/rchlrolle/eda_climate/assets/155335768/2086fecf-6295-4a28-ab49-7f76199d0527)
+With the few examples we have, it can be observed that South Africa, being the most progressive, has the most water technologies. However, Morocco best their water stress index with .2658 and 10 water technologies. South Africa has 0.3003.
+
+![](https://github.com/user-attachments/assets/e23a05ed-3670-4b3e-bdc7-30448e90b124)
 
 ## Analysis
 
