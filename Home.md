@@ -2,112 +2,124 @@
 
 The dataset utilized comprises variables that assess how technology has responded to water variability caused by climate change in Africa. The primary focus will be on the number of patents related to water technologies, aiming to observe how individuals have registered new technology and identify those specifically involving water adaptation for addressing climate change.
 
-First, I loaded the 'Adaptation_Innovation_in_Water_Sector_in_Africa.csv' into MySQL environment and executed the following code below.
+First, created a new schema 'water_adapt' and then I uploaded the 'Adaptation_Innovation_in_Water_Sector_in_Africa.csv' into MySQL environment executing the following code below.
 
 ## SQL Exploratory Data Analysis (EDA)
 
 ```sql
 # Query the full table
-
-RENAME TABLE adaptation_innovation_in_water_sector_in_africa TO climate;
 SELECT * FROM climate;
 
-# Oberserving some nulls; removing from table
-DESCRIBE climate;
-
-CREATE TABLE water_climate AS
-SELECT *
-FROM climate 
-WHERE 
-    Country <> '' AND
-    `Country_[0]` <> '' AND
-    Year <> '' AND
-    Water_related_Adaptation_technologies <> '' AND
-    Trade_percent_of_GDP <> '' AND
-    Time_required_to_register_property_days <> '' AND
-    GDP_per_capita <> '' AND
-    Employers__tot_percent_total_employment <> '' AND
-    Gross_enrol_ratio_primary_both sexes_percent <> '' AND
-    Water_Stress_Index <> '';
+```
+![image](https://github.com/user-attachments/assets/856805f2-53b4-4a21-8760-65deab735952)
 
 
+```sql
+# Removing nulls from table
+DESCRIBE Adaptation;
 
-#Summary Statistics
-
-SELECT COUNT(*) FROM water_climate; #from 288 to 29 observations so I will just use climate with NULL
-
+CREATE TABLE water_adapt AS
+SELECT Country AS Country,
+       Year AS Year,
+       Water_related_Adaptation_technologies AS WaterTech,
+       Trade_percent_of_GDP AS TradeGDP,
+       Time_required_to_register_property_days AS RegTime,
+       GDP_per_capita AS GDP,
+       Employers__tot_percent_total_employment AS Employers,
+       Water_Stress_Index AS WaterStress
+FROM Adaptation
+WHERE (Country IS NOT NULL AND Country <> '')
+  AND (Year IS NOT NULL AND Year <> '')
+  AND (Water_related_Adaptation_technologies IS NOT NULL AND Water_related_Adaptation_technologies <> '')
+  AND (Trade_percent_of_GDP IS NOT NULL AND Trade_percent_of_GDP <> '')
+  AND (Time_required_to_register_property_days IS NOT NULL AND Time_required_to_register_property_days <> '')
+  AND (GDP_per_capita IS NOT NULL AND GDP_per_capita <> '')
+  AND (Employers__tot_percent_total_employment IS NOT NULL AND Employers__tot_percent_total_employment <> '')
+  AND (Water_Stress_Index IS NOT NULL AND Water_Stress_Index <> '');
 
 ```
-![image](https://github.com/rchlrolle/eda_climate/assets/155335768/fff2456c-0ea2-47b1-8182-cb69df6bbdc3)
+![image](https://github.com/user-attachments/assets/ce21cbac-91b3-4394-816b-7a1be903eeb5)
 
-### Handling NULLS
+```sql
+#Summary Statistics
 
-I noticed there were Nulls and attempted to remove them. This dropped my data set from 288 to 29. I decided to refrain from excluding them since there would be a significant portion of my data missing.
+SELECT COUNT(*) FROM water_adapt; #from 288 to 29 observations
+
+```
+![image](https://github.com/user-attachments/assets/fc9386d2-89c0-4c41-bb35-4eedb51f82ee)
+
+
 
 ## Viewing Countries in Alphabetical Order
-note: The `ORDER BY` function default to ascending order, so there is no need to specify here.
+note: The `ORDER BY` function default to ascending order, so there is no need to specify here. We can observe that there are 10 countries in this dataset.
 
 ```sql
 #Using Distinct w/ Country column
 SELECT DISTINCT Country
-FROM climate
+FROM water_adapt
 ORDER BY Country;
 
-
-
 ```
-![Country](https://github.com/rchlrolle/eda_climate/assets/155335768/65db590b-6ba6-44e4-89de-acc4b806ff8f)
+![image](https://github.com/user-attachments/assets/4cc1aa68-c9b0-4100-9eaf-fba3c13a49ab)
 
-## Additional SQL EDA script to explore dataset
+
+Kenya is shown to have the highest water stress on average.
 
 ```sql
 # Selecting country and ordering by water stress index in descending order
-SELECT Country, Water_Stress_Index
-FROM climate
-ORDER BY Water_Stress_Index DESC;
+SELECT Country, AVG(WaterStress) AS AvgWaterStress
+FROM water_adapt
+GROUP BY Country
+ORDER BY AvgWaterStress DESC;
 
+```
+![image](https://github.com/user-attachments/assets/48cb501e-c6e5-496d-afc6-22225c220f7c)
 
+## Additional SQL Queries to explore dataset
 
+```sql
 #Country, Year, Water index stress
-SELECT Country, Year, Water_Stress_Index, GDP_per_capita
-FROM climate
-WHERE (Country, GDP_per_capita) IN (
-    SELECT Country, MIN(GDP_per_capita)
-    FROM climate
+SELECT Country, Year, WaterStress, GDP
+FROM water_adapt
+WHERE (Country, GDP) IN (
+    SELECT Country, MIN(GDP)
+    FROM water_adapt
     GROUP BY Country
 )
-ORDER BY GDP_per_capita
-LIMIT 10;
+ORDER BY GDP;
 
 #Filtering stress index 0.5 and 0.6
+SELECT Country, Year, WaterStress
+FROM water_adapt
+WHERE WaterStress Between 0.5 AND 0.6;
 
-SELECT Country, Year, Water_Stress_Index
-FROM climate
-WHERE Water_Stress_Index Between 0.5 AND 0.6;
+#Water Stress less than 0.5
+SELECT Country, AVG(WaterStress)
+FROM water_adapt
+WHERE WaterStress < 0.5
+GROUP BY Country;
 
-#Filtering country
-
-SELECT Country, Year, Water_Stress_Index
-FROM climate
-WHERE Water_Stress_Index > 0.5 AND (Country LIKE 'E%' OR Country LIKE 'S%');
 
 # Finding Avg of patent
-SELECT Country, AVG(Water_related_Adaptation_technologies) AS avg_water_tech
-FROM climate
-GROUP BY COUNTRY 
-ORDER BY avg_water_tech DESC
-LIMIT 10;
+SELECT Country, WaterStress, AVG(WaterTech) AS avg_water_tech
+FROM water_adapt
+GROUP BY COUNTRY, WaterStress
+ORDER BY avg_water_tech DESC;
 
 
 SELECT Country
-FROM climate
-GROUP BY country
-HAVING AVG(Water_related_Adaptation_technologies) > 1; #will only work if used groupby
+FROM water_adapt
+GROUP BY Country
+HAVING AVG(WaterTech) > 1; #will only work if used groupby
 ```
 
 # Utilized Python and Tableau for Data Visualization
 
-I aimed to compare the two environments, so I generated both a bar graph and a line graph. To my surprise, they exhibited significant differences. I suspect these disparities may be attributed to the presence of null values. It's possible that each environment has a unique approach to handling null values.
+### After viewing the data, I would like to answer: 
+* Does the water stress index correlate with the country's GDP?
+* Does implementing water technologies improve country's water index?
+
+I will now use Python and Tableau to answer these questions.
 
 ## Python script
 
