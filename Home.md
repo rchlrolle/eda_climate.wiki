@@ -153,32 +153,31 @@ plt.show()
 
 ## Analysis
 
-### Does the water stress index correlate with the country's GDP?
-```python
-import pandas as pd
-from scipy.stats import ttest_ind, pearsonr
+### Does implementing Water technologies improve the country's Water Stress Index?
 
+```python
 # Load the data from the CSV file
 water_adapt = pd.read_csv('water_adapt.csv')
 
 # Perform Pearson correlation
-correlation, p_value = pearsonr(water_adapt['WaterStress'], water_adapt['GDP'])
+correlation, p_value = pearsonr(water_adapt['WaterStress'], water_adapt['WaterTech'])
 
 print(f'Pearson correlation coefficient: {correlation}')
 print(f'P-value: {p_value}')
 
 # If p_value < 0.05, the correlation is statistically significant.
 if p_value < 0.05:
-    print("There is a significant correlation between Water Stress Index and GDP.")
+    print("There is a significant correlation between WaterStress and WaterTech.")
 else:
-    print("There is no significant correlation between Water Stress Index and GDP.")
+    print("There is no significant correlation between WaterStress and WaterTech.")
+
 ```
 
 #### Results
 
-`Pearson correlation coefficient: -0.21348023866487403
-P-value: 0.266165578873474
-There is no significant correlation between Water Stress Index and GDP.`
+`Pearson correlation coefficient: -0.04070354047542078
+P-value: 0.8339485964798368
+There is no significant correlation between WaterStress and WaterTech.`
 
 Both the Pearson correlation coefficient and the p-value suggest that there is no meaningful or significant linear relationship between the implementation of water-related technologies (WaterTech) and the Water Stress Index across the 29 observations in this dataset. The weak correlation and high p-value indicate that any relationship observed is likely due to random chance rather than a true underlying effect.
 
