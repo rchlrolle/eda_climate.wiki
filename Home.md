@@ -11,7 +11,7 @@ First, created a new schema 'water_adapt' and then I uploaded the 'Adaptation_In
 SELECT * FROM climate;
 
 ```
-![image](https://github.com/user-attachments/assets/856805f2-53b4-4a21-8760-65deab735952)
+![](https://github.com/user-attachments/assets/856805f2-53b4-4a21-8760-65deab735952)
 
 
 ```sql
@@ -38,7 +38,7 @@ WHERE (Country IS NOT NULL AND Country <> '')
   AND (Water_Stress_Index IS NOT NULL AND Water_Stress_Index <> '');
 
 ```
-![image](https://github.com/user-attachments/assets/ce21cbac-91b3-4394-816b-7a1be903eeb5)
+![](https://github.com/user-attachments/assets/ce21cbac-91b3-4394-816b-7a1be903eeb5)
 
 ```sql
 #Summary Statistics
@@ -46,7 +46,7 @@ WHERE (Country IS NOT NULL AND Country <> '')
 SELECT COUNT(*) FROM water_adapt; #from 288 to 29 observations
 
 ```
-![image](https://github.com/user-attachments/assets/fc9386d2-89c0-4c41-bb35-4eedb51f82ee)
+![](https://github.com/user-attachments/assets/fc9386d2-89c0-4c41-bb35-4eedb51f82ee)
 
 
 
@@ -60,7 +60,7 @@ FROM water_adapt
 ORDER BY Country;
 
 ```
-![image](https://github.com/user-attachments/assets/4cc1aa68-c9b0-4100-9eaf-fba3c13a49ab)
+![](https://github.com/user-attachments/assets/4cc1aa68-c9b0-4100-9eaf-fba3c13a49ab)
 
 
 Kenya is shown to have the highest water stress on average.
@@ -73,7 +73,7 @@ GROUP BY Country
 ORDER BY AvgWaterStress DESC;
 
 ```
-![image](https://github.com/user-attachments/assets/48cb501e-c6e5-496d-afc6-22225c220f7c)
+![](https://github.com/user-attachments/assets/48cb501e-c6e5-496d-afc6-22225c220f7c)
 
 ## Additional SQL Queries to explore dataset
 
@@ -115,57 +115,71 @@ HAVING AVG(WaterTech) > 1; #will only work if used groupby
 
 # Utilized Python and Tableau for Data Visualization
 
-### After viewing the data, I would like to answer: 
-* Does the water stress index correlate with the country's GDP?
-* Does implementing water technologies improve country's water index?
-
-I will now use Python and Tableau to answer these questions.
+I will now use Python and Tableau for data visualization and analysis.
 
 ## Python script
 
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
 
-climate = pd.read_csv('Adaptation_Innovation_in_Water_Sector_in_Africa.csv')
-climate.head()
+# Load the data from the CSV file
+water_adapt = pd.read_csv('water_adapt.csv')
 
-# Create a figure and axis object
-fig, ax = plt.subplots()
+# Group by 'Country' and calculate the average 'WaterStress'
+country_grouped = water_adapt.groupby('Country')['WaterStress'].mean().reset_index()
 
-# Plot the line graph
-ax.plot(climate['Year'], climate['Water_Stress_Index'], color='blue', marker='o', linestyle='-')
+# Create a bar graph
+plt.figure(figsize=(10, 6))
+plt.bar(country_grouped['Country'], country_grouped['WaterStress'], color='blue')
 
-# Adding title and labels for the line graph
-ax.set_title('Water Stress Index and Water Adaptation Technologies over Time')
-ax.set_xlabel('Year')
-ax.set_ylabel('Water Stress Index')
+# Adding title and labels for the bar graph
+plt.title('Average Water Stress Index by Country')
+plt.xlabel('Country')
+plt.ylabel('Average Water Stress Index')
 
+# Rotate x-axis labels for better readability
+plt.xticks(rotation=45, ha='right')
 
-# Set x-axis limits
-ax.set_xlim(1999, 2017)  # Adjust the limits as needed
-
-# Format x-axis tick labels to remove decimals
-ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: '{:.0f}'.format(x)))
-
-
-# Twin the x-axis to create a secondary y-axis for the bar graph
-ax2 = ax.twinx()
-
-# Plot the bar graph
-ax2.bar(climate['Year'], climate['Water_related_Adaptation_technologies'], color='green', alpha=0.5)
-
-# Adding labels for the bar graph
-ax2.set_ylabel('Water Adaptation Technologies (#)')
-
-
-# Displaying plot
+# Display the plot
+plt.tight_layout()  # Adjust layout to prevent label cut-off
 plt.show()
-
 ```
 # Python Plot
-![Python Plot](https://github.com/rchlrolle/eda_climate/assets/155335768/b8a3748f-fe1a-42f0-bf9a-64e695ba6d01)
+![Python Plot](https://github.com/user-attachments/assets/fa8cbce2-bc6e-4924-add8-9fe193c13f15)
 
 # Tableau Plot
 ![Tableau Visual](https://github.com/rchlrolle/eda_climate/assets/155335768/2086fecf-6295-4a28-ab49-7f76199d0527)
+
+## Analysis
+
+### Does the water stress index correlate with the country's GDP?
+```python
+import pandas as pd
+from scipy.stats import ttest_ind, pearsonr
+
+# Load the data from the CSV file
+water_adapt = pd.read_csv('water_adapt.csv')
+
+# Perform Pearson correlation
+correlation, p_value = pearsonr(water_adapt['WaterStress'], water_adapt['GDP'])
+
+print(f'Pearson correlation coefficient: {correlation}')
+print(f'P-value: {p_value}')
+
+# If p_value < 0.05, the correlation is statistically significant.
+if p_value < 0.05:
+    print("There is a significant correlation between Water Stress Index and GDP.")
+else:
+    print("There is no significant correlation between Water Stress Index and GDP.")
+```
+
+#### Results
+
+`Pearson correlation coefficient: -0.21348023866487403
+P-value: 0.266165578873474
+There is no significant correlation between Water Stress Index and GDP.`
+
+Both the Pearson correlation coefficient and the p-value suggest that there is no meaningful or significant linear relationship between the implementation of water-related technologies (WaterTech) and the Water Stress Index across the 29 observations in this dataset. The weak correlation and high p-value indicate that any relationship observed is likely due to random chance rather than a true underlying effect.
+
+Given that the dataset originally had 300 rows but many nulls, expanding the dataset with more complete and accurate data points would be beneficial. This would help to better understand the potential relationships and provide more robust results. Improving data quality and increasing the sample size will be key to conducting a more reliable analysis in the future.
